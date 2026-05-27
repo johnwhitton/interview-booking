@@ -1,0 +1,28 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Go build and test output
+bin/
+build/
+dist/
+*.test
+*.out
+coverage.out
+coverage.html
+*.prof
+
+# Logs and scratch files
+*.log
+tmp/
+temp/
+
+# Local Docker override files
+docker-compose.override.yml
