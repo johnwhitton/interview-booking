@@ -16,6 +16,83 @@ The `base/` service listens on port `8080` by default. The `solution/` service l
 - Docker with Docker Compose for the `base/` and `solution/` PostgreSQL-backed services.
 - No external services are required for `codesignal/`.
 
+## Repo Map
+
+```text
+interview-booking/
+├── base/        # Candidate starter repo
+├── solution/    # Interviewer reference implementation
+└── codesignal/  # CodeSignal/browser-friendly version
+```
+
+## Quickstart
+
+From the repository root, run the full validation suite:
+
+```sh
+make test
+```
+
+Start the base candidate service:
+
+```sh
+cd base
+make serve
+```
+
+Then verify the starter API from another terminal:
+
+```sh
+curl http://localhost:8080/health
+curl http://localhost:8080/flights/CIR100
+```
+
+To run the reference solution:
+
+```sh
+cd solution
+make serve
+```
+
+Then verify the completed booking endpoint from another terminal:
+
+```sh
+curl -i -X POST http://localhost:8081/flights/CIR100/book \
+  -H 'Content-Type: application/json' \
+  -d '{"passenger_name":"Jane Doe","ticket_count":1}'
+```
+
+## Architecture
+
+The PostgreSQL-backed `base/` and `solution/` services use the same request path:
+
+```mermaid
+flowchart LR
+    Client[curl / HTTP Client] --> Gin[Gin Router]
+    Gin --> Handler[Flight / Booking Handler]
+    Handler --> Repo[Repository Layer]
+    Repo --> GoPG[go-pg]
+    GoPG --> Postgres[(PostgreSQL)]
+```
+
+The booking solution protects inventory by holding the database lock for the full booking decision:
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+
+    Client->>API: POST /flights/:flight_id/book
+    API->>DB: BEGIN
+    API->>DB: SELECT flight FOR UPDATE
+    API->>DB: Check ticket_count
+    API->>DB: UPDATE flights SET ticket_count = ticket_count - n
+    API->>DB: INSERT booking
+    API->>DB: COMMIT
+    API-->>Client: Booking confirmation
+```
+
 ## Interview Goal
 
 The candidate should implement a successful flight booking flow.

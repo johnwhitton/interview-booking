@@ -88,6 +88,33 @@ Check for:
 - `409 Conflict` or another clear client error when not enough tickets remain.
 - `500 Internal Server Error` with a clean response for unexpected database errors.
 
+## Fast Verification
+
+Start the reference implementation:
+
+```sh
+cd solution
+make serve
+```
+
+Book one ticket from another terminal:
+
+```sh
+curl -i -X POST http://localhost:8081/flights/CIR100/book \
+  -H 'Content-Type: application/json' \
+  -d '{"passenger_name":"Jane Doe","ticket_count":1}'
+```
+
+Check inventory and bookings:
+
+```sh
+docker compose exec -T postgres psql -U booking -d booking \
+  -c "SELECT flight_id, ticket_count FROM flights WHERE flight_id = 'CIR100';"
+
+docker compose exec -T postgres psql -U booking -d booking \
+  -c "SELECT booking_id, flight_id, passenger_name, ticket_count, total_price_cents, created_at FROM bookings ORDER BY created_at, booking_id;"
+```
+
 ## Curl Verification
 
 Run the reference implementation:

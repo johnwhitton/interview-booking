@@ -13,13 +13,13 @@ The starter app includes:
 - Seeded flight data in `seeds/`.
 - A `Makefile` workflow for starting the database and API together.
 
-At startup, `make serve` starts PostgreSQL if needed, waits for it to be ready, applies the schema, loads seed flights, and starts the API server.
+At startup, `make serve` starts PostgreSQL if needed, waits for it to be ready, applies the schema, loads seed flights, and starts the API server. The base repo already initializes and populates the database.
 
 The base service listens on port `8080` by default. The reference solution listens on port `8081` by default so both can run at the same time.
 
 ## Existing Functionality
 
-The starter already supports:
+The starter already supports querying by `flight_id`:
 
 ```sh
 curl http://localhost:8080/health
@@ -75,12 +75,13 @@ Expected behavior:
 - Be careful not to check availability before acquiring the lock.
 - Return clear errors for invalid input, missing flights, and insufficient inventory.
 
-## Run The Starter
+## Interview Flow
+
+From `base/`, start the database and API.
 
 Terminal 1:
 
 ```sh
-cd base
 make serve
 ```
 
@@ -91,7 +92,13 @@ curl http://localhost:8080/health
 curl http://localhost:8080/flights/CIR100
 ```
 
-Then implement the booking endpoint and demonstrate it with `curl`.
+Then the candidate reads:
+
+```sh
+INTERVIEW.md
+```
+
+The candidate implements booking by `flight_id`, then demonstrates the new endpoint with `curl`.
 
 To reset the local PostgreSQL volume between attempts, run:
 

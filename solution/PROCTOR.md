@@ -76,6 +76,13 @@ docker compose exec -T postgres psql -U booking -d booking \
 
 Expected result: one booking, one booked ticket, and zero remaining tickets.
 
+For the reference solution, you can use the optional helper script after starting the solution server on port `8081`:
+
+```sh
+cd solution
+./scripts/concurrency_check.sh
+```
+
 ## Common Candidate Mistakes
 
 - Adds the endpoint but does not persist a booking record.
